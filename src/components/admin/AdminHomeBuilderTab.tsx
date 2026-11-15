@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Save,
   Trash2,
+  Type,
   X,
 } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ import {
   isCoreBlockType,
   movePageBlock,
   movePageBlockBy,
+  pageTextGroups,
   removePageBlock,
   resetPageBlocks,
   savePageStyle,
@@ -53,6 +55,7 @@ import {
   Panel,
   ROW_ACTION,
 } from "@/components/admin/shared";
+import AdminTextStudioTab from "@/components/admin/AdminTextStudioTab";
 
 interface Props {
   can: (key: string) => boolean;
@@ -148,6 +151,8 @@ export default function AdminHomeBuilderTab({ can, notify, reloadLogs }: Props) 
   const [addOpen, setAddOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+
+  const [builderView, setBuilderView] = useState<"blocks" | "texts">("blocks");
 
   /* مزامنة المحرر مع أي تغيير خارجي */
   useEffect(() => {
@@ -577,6 +582,37 @@ export default function AdminHomeBuilderTab({ can, notify, reloadLogs }: Props) 
             </div>
           )}
         </div>
+
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-gold-200 bg-gold-50/60 p-2">
+          <span className="text-[11px] font-black text-gold-900">
+            عرض البلدر:
+          </span>
+          <button
+            type="button"
+            onClick={() => setBuilderView("blocks")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition ${
+              builderView === "blocks"
+                ? "bg-ocean-950 text-white shadow-sm"
+                : "border border-sand-200 bg-white text-sand-700 hover:border-gold-300 hover:text-gold-700"
+            }`}
+          >
+            أقسام الصفحة
+          </button>
+          <button
+            type="button"
+            onClick={() => setBuilderView("texts")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-black transition ${
+              builderView === "texts"
+                ? "bg-ocean-950 text-white shadow-sm"
+                : "border border-sand-200 bg-white text-sand-700 hover:border-gold-300 hover:text-gold-700"
+            }`}
+          >
+            <Type className="h-3 w-3" /> نصوص وخطوط هذه الصفحة
+          </button>
+        </div>
+
+        {builderView === "blocks" ? (
+          <>
         {/* إضافة قسم */}
         {addOpen && (
           <div className="mb-4 rounded-2xl border border-gold-200 bg-gold-50/40 p-4">
@@ -1582,6 +1618,15 @@ export default function AdminHomeBuilderTab({ can, notify, reloadLogs }: Props) 
             <RotateCcw className="h-3 w-3" /> استعادة الافتراضي
           </button>
         </div>
+          </>
+        ) : (
+          <AdminTextStudioTab
+            can={can}
+            notify={notify}
+            reloadLogs={reloadLogs}
+            groups={pageTextGroups(pageId)}
+          />
+        )}
       </Panel>
     </div>
   );

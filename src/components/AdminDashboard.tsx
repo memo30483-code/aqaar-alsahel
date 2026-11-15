@@ -97,46 +97,52 @@ type TabKey =
   | "projects"
   | "logs";
 
+type TabGroupKey = "daily" | "content" | "people" | "platform";
+
 const TABS: {
   key: TabKey;
   label: string;
   Icon: typeof LayoutList;
   permission?: string;
+  group: TabGroupKey;
 }[] = [
-  { key: "overview", label: "نظرة عامة", Icon: BarChart3 },
-  { key: "crm", label: "العملاء والفرص", Icon: Handshake, permission: "crm.view" },
-  { key: "reviews", label: "التقييمات", Icon: Star, permission: "reviews.view" },
-  {
-    key: "propertyRequests",
-    label: "طلبات العقار",
-    Icon: FileSearch,
-    permission: "propertyRequests.view",
-  },
-  { key: "builder", label: "Builder الصفحات", Icon: LayoutTemplate, permission: "site.settings" },
-  { key: "texts", label: "النصوص والتنسيق", Icon: Type, permission: "site.settings" },
-  { key: "listings", label: "الإعلانات", Icon: LayoutList, permission: "listings.view" },
-  {
-    key: "propertyFields",
-    label: "حقول إضافة العقار",
-    Icon: ClipboardList,
-    permission: "site.settings",
-  },
-  { key: "offers", label: "العروض والتخفيضات", Icon: Gift, permission: "offers.view" },
-  { key: "cities", label: "المدن", Icon: MapPin, permission: "site.settings" },
-  { key: "company", label: "بيانات الشركة", Icon: Landmark, permission: "site.settings" },
-  { key: "site", label: "إعدادات الموقع", Icon: Settings, permission: "site.settings" },
-  { key: "brand", label: "الهوية والشعارات", Icon: Palette, permission: "settings.full" },
-  { key: "app", label: "تطبيق الموبايل", Icon: Smartphone, permission: "settings.full" },
-  { key: "marquee", label: "البنرات والشريط", Icon: Megaphone, permission: "banners.manage" },
-  { key: "users", label: "فريق الإدارة", Icon: Users, permission: "users.view" },
-  { key: "members", label: "أعضاء الموقع", Icon: UserRoundCheck, permission: "members.view" },
-  { key: "workflow", label: "المراجعة والموافقات", Icon: GitPullRequest, permission: "workflow.manage" },
-  { key: "otp", label: "التحقق OTP", Icon: KeyRound, permission: "otp.manage" },
-  { key: "permissions", label: "الصلاحيات", Icon: ShieldCheck, permission: "users.roles" },
-  { key: "professionals", label: "المهنيون", Icon: Building2, permission: "professionals.view" },
-  { key: "projects", label: "المشاريع", Icon: Briefcase, permission: "professionals.view" },
-  { key: "logs", label: "سجل النشاطات", Icon: ListChecks, permission: "logs.view" },
+  // العمل اليومي
+  { key: "overview", label: "نظرة عامة", Icon: BarChart3, group: "daily" },
+  { key: "listings", label: "الإعلانات", Icon: LayoutList, permission: "listings.view", group: "daily" },
+  { key: "propertyRequests", label: "طلبات العقار", Icon: FileSearch, permission: "propertyRequests.view", group: "daily" },
+  { key: "crm", label: "العملاء والفرص", Icon: Handshake, permission: "crm.view", group: "daily" },
+  { key: "reviews", label: "التقييمات", Icon: Star, permission: "reviews.view", group: "daily" },
+  { key: "workflow", label: "المراجعة والموافقات", Icon: GitPullRequest, permission: "workflow.manage", group: "daily" },
+  // المحتوى والإعدادات
+  { key: "builder", label: "Builder الصفحات", Icon: LayoutTemplate, permission: "site.settings", group: "content" },
+  { key: "texts", label: "النصوص والتنسيق", Icon: Type, permission: "site.settings", group: "content" },
+  { key: "propertyFields", label: "حقول إضافة العقار", Icon: ClipboardList, permission: "site.settings", group: "content" },
+  { key: "cities", label: "المدن", Icon: MapPin, permission: "site.settings", group: "content" },
+  { key: "offers", label: "العروض والتخفيضات", Icon: Gift, permission: "offers.view", group: "content" },
+  { key: "marquee", label: "البنرات والشريط", Icon: Megaphone, permission: "banners.manage", group: "content" },
+  { key: "brand", label: "الهوية والشعارات", Icon: Palette, permission: "settings.full", group: "content" },
+  { key: "app", label: "تطبيق الموبايل", Icon: Smartphone, permission: "settings.full", group: "content" },
+  { key: "site", label: "إعدادات الموقع", Icon: Settings, permission: "site.settings", group: "content" },
+  { key: "company", label: "بيانات الشركة", Icon: Landmark, permission: "site.settings", group: "content" },
+  // الناس والجهات
+  { key: "professionals", label: "المهنيون", Icon: Building2, permission: "professionals.view", group: "people" },
+  { key: "projects", label: "المشاريع", Icon: Briefcase, permission: "professionals.view", group: "people" },
+  { key: "members", label: "أعضاء الموقع", Icon: UserRoundCheck, permission: "members.view", group: "people" },
+  // إدارة المنصة
+  { key: "users", label: "فريق الإدارة", Icon: Users, permission: "users.view", group: "platform" },
+  { key: "permissions", label: "الصلاحيات", Icon: ShieldCheck, permission: "users.roles", group: "platform" },
+  { key: "otp", label: "التحقق OTP", Icon: KeyRound, permission: "otp.manage", group: "platform" },
+  { key: "logs", label: "سجل النشاطات", Icon: ListChecks, permission: "logs.view", group: "platform" },
 ];
+
+const GROUP_ORDER: TabGroupKey[] = ["daily", "content", "people", "platform"];
+
+const GROUP_LABEL: Record<TabGroupKey, string> = {
+  daily: "العمل اليومي",
+  content: "المحتوى والإعدادات",
+  people: "الناس والجهات",
+  platform: "إدارة المنصة",
+};
 
 const ROLE_LABEL: Record<string, string> = {
   user: "مستخدم",
@@ -550,43 +556,58 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <nav className="sticky top-[74px] z-30 mb-5 mt-5 flex flex-wrap gap-1.5 rounded-3xl border border-sand-200 bg-white/90 p-2 shadow-[0_20px_50px_-45px_rgba(20,26,51,0.6)] backdrop-blur-xl">
-          {visibleTabs.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setTab(item.key)}
-              className={`inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition sm:text-[13px] ${
-                tab === item.key
-                  ? "bg-ocean-950 text-white shadow-sm"
-                  : "text-sand-700 hover:bg-sand-50"
-              }`}
-            >
-              <item.Icon className="h-4 w-4" />
-              {item.label}
-              {item.key === "propertyRequests" && propertyRequestCount > 0 && (
-                <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${
-                  tab === item.key ? "bg-white text-ocean-950" : "bg-rose-500 text-white"
-                }`}>
-                  {propertyRequestCount > 99 ? "99+" : propertyRequestCount}
-                </span>
-              )}
-              {item.key === "members" && memberCount > 0 && (
-                <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-rose-500 text-white"}`}>
-                  {memberCount > 99 ? "99+" : memberCount}
-                </span>
-              )}
-              {item.key === "listings" && (workflowCounts["listings.review"] ?? 0) + (workflowCounts["listings.approval"] ?? 0) > 0 && (
-                <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-amber-500 text-white"}`}>
-                  {(workflowCounts["listings.review"] ?? 0) + (workflowCounts["listings.approval"] ?? 0)}
-                </span>
-              )}
-              {item.key === "professionals" && (workflowCounts["professionals.review"] ?? 0) + (workflowCounts["professionals.approval"] ?? 0) > 0 && (
-                <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-amber-500 text-white"}`}>
-                  {(workflowCounts["professionals.review"] ?? 0) + (workflowCounts["professionals.approval"] ?? 0)}
-                </span>
-              )}
-            </button>
-          ))}
+        <nav className="sticky top-[74px] z-30 mb-5 mt-5 flex flex-col gap-1 rounded-3xl border border-sand-200 bg-white/90 p-2 shadow-[0_20px_50px_-45px_rgba(20,26,51,0.6)] backdrop-blur-xl">
+          {GROUP_ORDER.map((groupKey) => {
+            const groupTabs = visibleTabs.filter((item) => item.group === groupKey);
+            if (groupTabs.length === 0) return null;
+            return (
+              <div key={groupKey} className="w-full border-t border-sand-100 pt-2 first:border-t-0 first:pt-0">
+                <div className="mb-1.5 flex items-center gap-1.5 px-1.5">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden />
+                  <span className="text-[10px] font-black text-sand-500">{GROUP_LABEL[groupKey]}</span>
+                  <span className="h-px flex-1 bg-sand-100" aria-hidden />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {groupTabs.map((item) => (
+                    <button
+                      key={item.key}
+                    onClick={() => setTab(item.key)}
+                    className={`inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition sm:text-[13px] ${
+                      tab === item.key
+                        ? "bg-ocean-950 text-white shadow-sm"
+                        : "text-sand-700 hover:bg-sand-50"
+                      }`}
+                  >
+                    <item.Icon className="h-4 w-4" />
+                    {item.label}
+                    {item.key === "propertyRequests" && propertyRequestCount > 0 && (
+                      <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${
+                        tab === item.key ? "bg-white text-ocean-950" : "bg-rose-500 text-white"
+                      }`}>
+                        {propertyRequestCount > 99 ? "99+" : propertyRequestCount}
+                      </span>
+                    )}
+                    {item.key === "members" && memberCount > 0 && (
+                      <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-rose-500 text-white"}`}>
+                        {memberCount > 99 ? "99+" : memberCount}
+                      </span>
+                    )}
+                    {item.key === "listings" && (workflowCounts["listings.review"] ?? 0) + (workflowCounts["listings.approval"] ?? 0) > 0 && (
+                      <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-amber-500 text-white"}`}>
+                        {(workflowCounts["listings.review"] ?? 0) + (workflowCounts["listings.approval"] ?? 0)}
+                      </span>
+                    )}
+                    {item.key === "professionals" && (workflowCounts["professionals.review"] ?? 0) + (workflowCounts["professionals.approval"] ?? 0) > 0 && (
+                      <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${tab === item.key ? "bg-white text-ocean-950" : "bg-amber-500 text-white"}`}>
+                        {(workflowCounts["professionals.review"] ?? 0) + (workflowCounts["professionals.approval"] ?? 0)}
+                      </span>
+                    )}
+                  </button>
+                ))}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         {tab === "overview" && (

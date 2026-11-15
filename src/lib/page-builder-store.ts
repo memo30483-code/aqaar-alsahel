@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { blockOrder, isBlockEnabled, type BlockKey } from "@/lib/admin-system";
 import { sanitizeBlockStyle, type HomeBlockStyle } from "@/lib/home-block-style";
+import type { TextGroup } from "@/lib/text-overrides";
 
 /* ============================ الأنواع ============================ */
 
@@ -1348,4 +1349,43 @@ export function usePageStyle(pageId: PageId): HomeBlockStyle | undefined {
 
 export function blockLabel(type: PageBlockType): string {
   return BLOCK_TYPE_META[type]?.label ?? type;
+}
+
+/* ============================ نصوص الصفحة ============================ */
+
+/**
+ * يربط كل صفحة في السجل بمجموعة النصوص (TextGroup) التي تخصّها من كتالوج
+ * استوديو النصوص. تُستخدم لفلترة استوديو النصوص داخل بلدر الصفحة لتظهر
+ * فقط المفاتيح التابعة للصفحة المختارة.
+ */
+export const PAGE_TEXT_GROUPS: Record<PageId, TextGroup[]> = {
+  home: ["home"],
+  "market-guide": ["marketGuide"],
+  company: ["general"],
+  projects: ["general"],
+  "engineering-consultational": ["general"],
+  "legal-consultational": ["legal"],
+  developers: ["professionals"],
+  brokers: ["professionals"],
+  lawyers: ["legal"],
+  engineers: ["professionals"],
+  "add-property": ["addProperty"],
+  join: ["register"],
+  register: ["register"],
+  login: ["register"],
+  property: ["property"],
+  project: ["property"],
+  developer: ["professionals"],
+  broker: ["professionals"],
+  lawyer: ["legal"],
+  engineer: ["professionals"],
+  professional: ["general"],
+  offers: ["general"],
+  privacy: ["legal"],
+  terms: ["legal"],
+  sitemap: ["general"],
+};
+
+export function pageTextGroups(pageId: PageId): TextGroup[] {
+  return PAGE_TEXT_GROUPS[pageId] ?? ["general"];
 }

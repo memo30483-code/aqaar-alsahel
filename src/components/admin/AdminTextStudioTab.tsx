@@ -111,15 +111,27 @@ function DefaultLine({
   );
 }
 
-export default function AdminTextStudioTab({ can, notify, reloadLogs }: Props) {
+export default function AdminTextStudioTab({
+  can,
+  notify,
+  reloadLogs,
+  groups,
+}: Props & {
+  groups?: TextGroup[];
+}) {
   const editable = can("settings.full") || can("site.settings");
   const [overrides, setOverrides] = useState<TextOverrides>({});
   const [styles, setStyles] = useState<TextStyles>({});
   const [query, setQuery] = useState("");
-  const [group, setGroup] = useState<GroupFilter>("all");
+  const [group, setGroup] = useState<GroupFilter>(() =>
+    groups && groups.length === 1 ? groups[0] : "all"
+  );
   const [onlyModified, setOnlyModified] = useState(false);
   const [page, setPage] = useState(0);
   const [loaded, setLoaded] = useState(false);
+
+  // Determine effective group filter from prop if provided
+  const effectiveGroups = useMemo(() => groups ?? ["all"], [groups]);
 
   useEffect(() => {
     setOverrides(getTextOverrides());
@@ -129,7 +141,24 @@ export default function AdminTextStudioTab({ can, notify, reloadLogs }: Props) {
 
   useEffect(() => {
     setPage(0);
-  }, [query, group, onlyModified]);
+  }, [query, group, onlyModified, effectiveGroups]);
+
+  // Build group options: if groups prop provided, restrict to those, otherwise full list
+  const groupOptions = useMemo(() => {
+    const singleGroup = groups && groups.length === 1;
+    const opts: { label: string; value: GroupFilter }[] = [];
+    if (!singleGroup) {
+      opts.push({ label: `كل الأقسام (${TEXT_CATALOG.length})`, value: "all" });
+    }
+    const seen = new Set<string>();
+    const sourceGroups = singleGroup ? groups : TEXT_GROUP_ORDER;
+    sourceGroups.forEach((g) => {
+      if (seen.has(g)) return;
+      seen.add(g);
+      opts.push({ label: TEXT_GROUP_LABEL[g] ?? g, value: g });
+    });
+    return opts;
+  }, [groups]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -214,8 +243,16 @@ export default function AdminTextStudioTab({ can, notify, reloadLogs }: Props) {
   return (
     <div className="space-y-5">
       <Panel
-        title="استوديو النصوص — تحكم كامل في كل كلمة على المنصة"
-        desc="عدّل نص الهيدر والفوتر والرئيسية وكل الصفحات، واختر لكل نص نوع الخط وحجمه ولونه ووزنه ومحاذاته. النص الافتراضي ظاهر تحت كل حقل — اضغط «اعتماد» للرجوع إليه. التغييرات تُطبّق فور الحفظ على كل الزوار."
+        title={
+          groups && groups.length === 1
+            ? `نصوص وخطوط هذه الصفحة — ${TEXT_GROUP_LABEL[groups[0]] ?? groups[0]}`
+            : "استوديو النصوص — تحكم كامل في كل كلمة على المنصة"
+        }
+        desc={
+          groups && groups.length === 1
+            ? `تحكم كامل في نصوص وخطوط هذه الصفحة (${TEXT_GROUP_LABEL[groups[0]] ?? groups[0]}). النص الافتراضي ظاهر تحت كل حقل — اضغط «اعتماد» للرجوع إليه. التغييرات تُطبّق فور الحفظ على كل الزوار.`
+            : "عدّل نص الهيدر والفوتر والرئيسية وكل الصفحات، واختر لكل نص نوع الخط وحجمه ولونه ووزنه ومحاذاته. النص الافتراضي ظاهر تحت كل حقل — اضغط «اعتماد» للرجوع إليه. التغييرات تُطبّق فور الحفظ على كل الزوار."
+        }
         actions={
           <button type="button" onClick={persist} className={BTN_PRIMARY} disabled={!editable}>
             <Save className="h-4 w-4" /> حفظ كل التغييرات
@@ -266,16 +303,11 @@ export default function AdminTextStudioTab({ can, notify, reloadLogs }: Props) {
             onChange={(event) => setGroup(event.target.value as GroupFilter)}
             className={`${INPUT} sm:w-56`}
           >
-            <option value="all">كل الأقسام ({TEXT_CATALOG.length})</option>
-            {TEXT_GROUP_ORDER.map((key) => {
-              const count = TEXT_CATALOG.filter((entry) => entry.group === key).length;
-              if (!count) return null;
-              return (
-                <option key={key} value={key}>
-                  {TEXT_GROUP_LABEL[key]} ({count})
-                </option>
-              );
-            })}
+            {groupOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
           </select>
           <button
             type="button"
