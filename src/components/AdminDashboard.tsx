@@ -518,19 +518,19 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-sand-50">
-      <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-[1680px] px-4 py-4 sm:px-8 sm:py-5">
         <header className="overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-[0_26px_70px_-65px_rgba(20,26,51,0.5)]">
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-800 to-ocean-950 text-gold-300">
-                <ShieldCheck className="h-6 w-6" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-800 to-ocean-950 text-gold-300">
+                <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
                 <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gold-600">
                   <span aria-hidden className="h-px w-5 bg-gold-400/70" />
                   لوحة التحكم
                 </p>
-                <h1 className="mt-1 text-[22px] font-black leading-8 text-ocean-900 sm:text-[26px]">
+                <h1 className="mt-0.5 text-[20px] font-black leading-7 text-ocean-900 sm:text-[22px]">
                   لوحة تحكم عقار FAMILY
                 </h1>
                 <p className="mt-0.5 text-[11.5px] font-semibold text-sand-600">
@@ -543,7 +543,7 @@ export default function AdminDashboard() {
             </div>
             <Link
               href="/"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-sand-200 bg-sand-50 px-4 py-2.5 text-[12px] font-bold text-ocean-800 transition hover:border-gold-300 hover:bg-gold-50/60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-sand-200 bg-sand-50 px-3.5 py-2 text-[12px] font-bold text-ocean-800 transition hover:border-gold-300 hover:bg-gold-50/60"
             >
               <Home className="h-4 w-4 text-gold-600" /> الرئيسية
             </Link>
@@ -556,29 +556,27 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <nav className="sticky top-[74px] z-30 mb-5 mt-5 flex flex-col gap-1 rounded-3xl border border-sand-200 bg-white/90 p-2 shadow-[0_20px_50px_-45px_rgba(20,26,51,0.6)] backdrop-blur-xl">
+        <nav className="sticky top-[74px] z-30 mb-4 mt-4 rounded-3xl border border-sand-200 bg-white/90 p-1.5 shadow-[0_20px_50px_-45px_rgba(20,26,51,0.6)] backdrop-blur-xl">
           {GROUP_ORDER.map((groupKey) => {
             const groupTabs = visibleTabs.filter((item) => item.group === groupKey);
             if (groupTabs.length === 0) return null;
             return (
-              <div key={groupKey} className="w-full border-t border-sand-100 pt-2 first:border-t-0 first:pt-0">
-                <div className="mb-1.5 flex items-center gap-1.5 px-1.5">
+              <div key={groupKey} className="flex flex-wrap items-center gap-1.5 border-t border-sand-100 px-1 py-1.5 first:border-t-0 first:pt-0.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-2.5 py-1 text-[10px] font-black text-sand-600">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden />
-                  <span className="text-[10px] font-black text-sand-500">{GROUP_LABEL[groupKey]}</span>
-                  <span className="h-px flex-1 bg-sand-100" aria-hidden />
-                </div>
-                <div className="flex flex-wrap gap-1.5">
+                  {GROUP_LABEL[groupKey]}
+                </span>
                   {groupTabs.map((item) => (
                     <button
                       key={item.key}
                     onClick={() => setTab(item.key)}
-                    className={`inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition sm:text-[13px] ${
+                    className={`inline-flex items-center gap-2 rounded-2xl px-3 py-1.5 text-[11px] font-bold transition sm:text-xs ${
                       tab === item.key
                         ? "bg-ocean-950 text-white shadow-sm"
                         : "text-sand-700 hover:bg-sand-50"
                       }`}
                   >
-                    <item.Icon className="h-4 w-4" />
+                    <item.Icon className="h-3.5 w-3.5" />
                     {item.label}
                     {item.key === "propertyRequests" && propertyRequestCount > 0 && (
                       <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[9px] font-black ${
@@ -604,7 +602,6 @@ export default function AdminDashboard() {
                     )}
                   </button>
                 ))}
-                </div>
               </div>
             );
           })}
