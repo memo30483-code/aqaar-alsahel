@@ -46,15 +46,15 @@ import { PROPERTY_REQUEST_NOTIFICATIONS_EVENT } from "@/lib/property-requests";
 
 /** نمط موحّد لروابط التنقّل الرئيسية */
 const NAV_LINK =
-  "flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium text-ocean-700 transition duration-200 hover:bg-ocean-50 hover:text-ocean-900";
+  "flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium text-ocean-700 transition duration-200 hover:bg-ocean-50 hover:text-ocean-900 xl:gap-1 xl:px-1.5 xl:text-[12px] 2xl:gap-1.5 2xl:px-2 2xl:text-[13px]";
 
 /** نمط موحّد لمشغّلات القوائم المنسدلة */
 const TRIGGER =
-  "flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium text-ocean-700 transition duration-200 hover:bg-ocean-50 hover:text-ocean-900";
+  "flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium text-ocean-700 transition duration-200 hover:bg-ocean-50 hover:text-ocean-900 xl:gap-1 xl:px-1.5 xl:text-[12px] 2xl:gap-1.5 2xl:px-2 2xl:text-[13px]";
 
 /** نمط موحّد لمشغّلات التفضيلات المختصرة */
 const PREF_TRIGGER =
-  "flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-100 bg-white/70 px-2 py-2 text-ocean-700 transition duration-200 hover:border-ocean-200 hover:bg-white hover:text-ocean-900";
+  "flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-ocean-100 bg-white/70 px-2 py-2 text-ocean-700 transition duration-200 hover:border-ocean-200 hover:bg-white hover:text-ocean-900 xl:px-1.5 2xl:px-2";
 
 /** نمط موحّد لعناصر لوحات القوائم — ملموم، بشادوه ناعم وحدّ خفيف، ولا يمتد طولاً زائداً */
 const PANEL =
@@ -264,7 +264,7 @@ export default function Header() {
         </div>
       )}
       {/* خلفية النقوش الإسلامية الهندسية (شفافة خفيفة جداً) */}
-      <div className="relative mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:py-3.5">
+      <div className="relative mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:py-3.5 2xl:gap-3">
         {/* الشعار */}
         <Link
           href="/"
@@ -274,7 +274,7 @@ export default function Header() {
           <BrandLogo markClassName="h-10 w-10 transition duration-200 group-hover:scale-105" />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex">
+        <nav className="hidden items-center gap-0 xl:flex 2xl:gap-0.5">
           {/* قائمة المدن */}
           <Dropdown
             ariaLabel={t("nav.cities")}
@@ -584,7 +584,7 @@ export default function Header() {
           {siteSettings.propertyRequests?.enabled !== false && (
             <Link
               href="/request-property"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-gold-400 bg-gold-50 px-4 py-2.5 text-sm font-black text-gold-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-gold-100"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-gold-400 bg-gold-50 px-4 py-2.5 text-sm font-black text-gold-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-gold-100 xl:px-3 xl:py-2 xl:text-xs 2xl:px-4 2xl:py-2.5 2xl:text-sm"
             >
               <SearchCheck className="h-4 w-4 text-gold-700" />
               {t("nav.requestProperty")}
@@ -594,7 +594,7 @@ export default function Header() {
           <button
             type="button"
             onClick={handleAddPropertyClick}
-            className="mr-1 flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-br from-ocean-600 to-ocean-800 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-ocean-700/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ocean-700/40"
+            className="mr-1 flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-br from-ocean-600 to-ocean-800 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-ocean-700/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ocean-700/40 xl:px-3 xl:py-2 xl:text-xs 2xl:px-4 2xl:py-2.5 2xl:text-sm"
           >
             <Plus className="h-4 w-4" />
             {t("nav.addProperty")}
