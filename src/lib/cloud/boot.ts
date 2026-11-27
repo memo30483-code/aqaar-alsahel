@@ -8,6 +8,7 @@
  *  - العمل دون إنترنت أو دون ضبط Supabase يظل كما هو (القيم الافتراضية).
  */
 
+import { cache } from "react";
 import { cloudEnabled, cloudGetRows } from "./server";
 import { sanitizePublicCloudRows } from "./privacy";
 
@@ -28,6 +29,16 @@ export interface CloudBootResult {
   enabled: boolean;
 }
 
+/** نفس الحالة العامة للرسم الأول وتهيئة المتصفح، بقراءة واحدة لكل طلب. */
+export const loadPublicCloudRows = cache(async () => {
+  const rows = await cloudGetRows({
+    publicOnly: true,
+    revalidate: 60,
+    timeoutMs: 2_500,
+  });
+  return sanitizePublicCloudRows(rows);
+});
+
 export async function loadCloudBoot(): Promise<CloudBootResult> {
   if (!cloudEnabled()) {
     return { payload: {}, omitted: [], enabled: false };
@@ -36,12 +47,7 @@ export async function loadCloudBoot(): Promise<CloudBootResult> {
   try {
     /* مهلة قصيرة: حقن الحالة يجب ألّا يؤخّر ظهور الصفحة. لو تأخّرت
        Supabase نكمل فورًا بالنسخة الافتراضية ويُحدّثها CloudBridge لاحقًا. */
-    const storedRows = await cloudGetRows({
-      publicOnly: true,
-      revalidate: 60,
-      timeoutMs: 2_500,
-    });
-    const rows = sanitizePublicCloudRows(storedRows);
+    const rows = await loadPublicCloudRows();
     const payload: CloudBootPayload = {};
     const omitted: string[] = [];
 

@@ -143,6 +143,14 @@ export const homeMessages = {
   },
   "home.listings.live": { ar: "{count} عقار متاح الآن", en: "{count} properties available now" },
   "home.listings.liveSuffix": { ar: "عقار متاح الآن", en: "properties available now" },
+  "home.listings.none": {
+    ar: "لا توجد عقارات منشورة حاليًا",
+    en: "No properties are currently listed",
+  },
+  "home.listings.unavailable": {
+    ar: "تعذّر تحميل العقارات",
+    en: "Properties could not be loaded",
+  },
   "home.listings.cta": {
     ar: "اتفرج على كل العقارات المتاحة",
     en: "Browse all available properties",

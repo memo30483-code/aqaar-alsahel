@@ -19,7 +19,7 @@ import {
   cloudUpdateInquiry,
   type CloudInquiryRow,
 } from "@/lib/cloud/server";
-import { sanitizePublicCloudRows } from "@/lib/cloud/privacy";
+import { sanitizePublicCloudRows, type PublicCloudRow } from "@/lib/cloud/privacy";
 import { USER_PROPERTIES_KEY, mockProperties } from "@/data/properties";
 import { rankPropertyMatches } from "@/lib/property-request-match";
 import {
@@ -440,10 +440,35 @@ export async function readPropertyRequestSettings(): Promise<PropertyRequestsSet
   }
 }
 
-/**
- * الإعلانات المنشورة فعلياً — نفس سياسة النشر التي يراها الزائر.
- * لا نستخدم getListings لأنها تعتمد على localStorage وتفشل على السيرفر.
- */
+/** قائمة العرض من الصفوف العامة بعد تنقيتها وإخفاء بيانات الملاك. */
+export function publishedPropertiesFromPublicRows(rows: PublicCloudRow[]): Property[] {
+  const userRow = rows.find((row) => row.key === USER_PROPERTIES_KEY);
+  const overrideRow = rows.find((row) => row.key === LISTING_OVERRIDE_KEY);
+  const userProperties = Array.isArray(userRow?.value) ? (userRow.value as Property[]) : [];
+  const overrides = objectValue(overrideRow?.value) as Record<string, Record<string, unknown>>;
+  const defaultApproved = new Set(getDefaultApprovedIds());
+
+  const demo = mockProperties
+    .filter((property) => {
+      const status = overrides[property.id]?.status;
+      return typeof status === "string"
+        ? status === "approved"
+        : defaultApproved.has(property.id);
+    })
+    .map((property) => {
+      const override = overrides[property.id];
+      return {
+        ...property,
+        whatsapp: "",
+        title: typeof override?.title === "string" ? override.title : property.title,
+        price: typeof override?.price === "number" ? override.price : property.price,
+      } satisfies Property;
+    });
+
+  return [...userProperties, ...demo];
+}
+
+/** الإعلانات المنشورة فعلياً — نفس سياسة النشر التي يراها الزائر. */
 export async function loadPublishedProperties(options: {
   revalidate?: number;
 } = {}): Promise<Property[]> {
@@ -455,39 +480,7 @@ export async function loadPublishedProperties(options: {
         ? { revalidate: options.revalidate }
         : {}),
     });
-    const safeRows = sanitizePublicCloudRows(rows);
-    const userRow = safeRows.find((row) => row.key === USER_PROPERTIES_KEY);
-    const overrideRow = safeRows.find((row) => row.key === LISTING_OVERRIDE_KEY);
-
-    const userProperties = Array.isArray(userRow?.value)
-      ? (userRow.value as Property[])
-      : [];
-    const overrides = objectValue(overrideRow?.value) as Record<
-      string,
-      Record<string, unknown>
-    >;
-    const defaultApproved = new Set(getDefaultApprovedIds());
-
-    const demo = mockProperties
-      .filter((property) => {
-        const status = overrides[property.id]?.status;
-        return typeof status === "string"
-          ? status === "approved"
-          : defaultApproved.has(property.id);
-      })
-      .map((property) => {
-        const override = overrides[property.id];
-        return {
-          ...property,
-          whatsapp: "",
-          title:
-            typeof override?.title === "string" ? override.title : property.title,
-          price:
-            typeof override?.price === "number" ? override.price : property.price,
-        } satisfies Property;
-      });
-
-    return [...userProperties, ...demo].slice(0, 5000);
+    return publishedPropertiesFromPublicRows(sanitizePublicCloudRows(rows)).slice(0, 5000);
   } catch {
     /* تعذّر الاتصال: نرجع الإعلانات التجريبية المعتمدة فقط */
     const approved = new Set(getDefaultApprovedIds());
